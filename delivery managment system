@@ -1,0 +1,122 @@
+class DeliveryAddress:
+    def __init__(self, city, street, building_number):
+        self.City = city
+        self.Street = street
+        self.BuildingNumber = building_number
+
+    def GetFullAddress(self):
+        return f"{self.City}, {self.Street}, Building {self.BuildingNumber}"
+
+
+class Shipment:
+    def __init__(self, tracking_code, description, weight, delivery_fee, destination):
+        self.__TrackingCode = tracking_code
+        self.__Description = description
+        self.__Weight = weight
+        self.__DeliveryFee = delivery_fee
+        self.Destination = destination
+
+    def get_TrackingCode(self):
+        return self.__TrackingCode
+
+    def get_Description(self):
+        return self.__Description
+
+    def set_Description(self, description):
+        if description != "":
+            self.__Description = description
+        return
+
+    def get_Weight(self):
+        return self.__Weight
+
+    def set_Weight(self, weight):
+        if weight > 0:
+            self.__Weight = weight
+        return
+
+    def get_DeliveryFee(self):
+        return self.__DeliveryFee
+
+    def get_EstimatedCost(self):
+        return self.__DeliveryFee + (self.__Weight * 5)
+
+    def UpdateDeliveryFee(self, newFee):
+        if newFee > 0:
+            self.__DeliveryFee = newFee
+
+    def PrintShipment(self):
+        print("Tracking Code:", self.__TrackingCode)
+        print("Description:", self.__Description)
+        print("Weight:", self.__Weight)
+        print("Delivery Fee:", self.__DeliveryFee)
+        print("Destination:", self.Destination.GetFullAddress())
+        print("Estimated Cost:", self.get_EstimatedCost())
+        print("------------------------")
+
+
+class DeliveryCenter:
+    def __init__(self):
+        self.__shipments = [None] * 10
+
+    def indexer(self, index, shipment=None):
+        if 0 <= index < 10:
+            if shipment is None:
+                return self.__shipments[index]
+            else:
+                self.__shipments[index] = shipment
+        else:
+            if shipment is None:
+                return None
+
+    def AddShipment(self, shipment):
+        for i in range(10):
+            if self.__shipments[i] is None:
+                self.__shipments[i] = shipment
+                return True
+        return False
+
+
+center = DeliveryCenter()
+
+for i in range(3):
+    print("Enter shipment", i + 1, "data:")
+    code = input("Tracking Code: ")
+    desc = input("Description: ")
+    w = float(input("Weight: "))
+    fee = float(input("Delivery Fee: "))
+    city = input("City: ")
+    st = input("Street: ")
+    b = int(input("Building Number: "))
+
+    addr = DeliveryAddress(city, st, b)
+    s = Shipment(code, desc, w, fee, addr)
+    center.AddShipment(s)
+    print()
+
+print("All Shipments:")
+for i in range(3):
+    s = center.indexer(i)
+    if s is not None:
+        s.PrintShipment()
+
+search_code = input("Enter tracking code to search: ")
+found = False
+for i in range(10):
+    s = center.indexer(i)
+    if s is not None and s.get_TrackingCode() == search_code:
+        s.PrintShipment()
+        found = True
+        break
+
+if not found:
+    print("Shipment not found.")
+
+print("\nTesting DeliveryAddress copy:")
+addr1 = DeliveryAddress("Cairo", "Maadi", 15)
+addr2 = DeliveryAddress(addr1.City, addr1.Street, addr1.BuildingNumber)
+addr2.City = "Giza"
+addr2.BuildingNumber = 99
+
+print("Original:", addr1.GetFullAddress())
+print("Copy:", addr2.GetFullAddress())
