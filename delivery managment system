@@ -1,122 +1,230 @@
-class DeliveryAddress:
-    def __init__(self, city, street, building_number):
-        self.City = city
-        self.Street = street
-        self.BuildingNumber = building_number
+class Delivaryaddress:
+    def __init__(self, city, street, buldingnumber):
+        self.city = city
+        self.street = street
+        self.buldingnumber = buldingnumber
 
-    def GetFullAddress(self):
-        return f"{self.City}, {self.Street}, Building {self.BuildingNumber}"
+    def Getfulladdress(self):
+        return f"{self.city} {self.street} {str(self.buldingnumber)}"
 
 
-class Shipment:
-    def __init__(self, tracking_code, description, weight, delivery_fee, destination):
-        self.__TrackingCode = tracking_code
-        self.__Description = description
-        self.__Weight = weight
-        self.__DeliveryFee = delivery_fee
-        self.Destination = destination
+class shipment:
+    def __init__(self, trackingcode, description, weight, delevaryfee, destination):
+        self.__trackingcode = trackingcode
+        self.__description = description
+        self.__weight = weight
+        self.__delevaryfee = delevaryfee
+        self.destination = destination
 
-    def get_TrackingCode(self):
-        return self.__TrackingCode
+    def get_trackingcode(self):
+        return self.__trackingcode
 
-    def get_Description(self):
-        return self.__Description
+    def get_description(self):
+        return self.__description
 
-    def set_Description(self, description):
+    def set_description(self, description):
         if description != "":
-            self.__Description = description
-        return
+            self.__description = description
 
-    def get_Weight(self):
-        return self.__Weight
+    def get_weight(self):
+        return self.__weight
 
-    def set_Weight(self, weight):
+    def set_weight(self, weight):
         if weight > 0:
-            self.__Weight = weight
-        return
+            self.__weight = weight
 
-    def get_DeliveryFee(self):
-        return self.__DeliveryFee
+    def get_delevaryfee(self):
+        return self.__delevaryfee
 
-    def get_EstimatedCost(self):
-        return self.__DeliveryFee + (self.__Weight * 5)
+    def __set_delevaryfee(self, delevaryfee):
+        if delevaryfee > 0:
+            self.__delevaryfee = delevaryfee
 
-    def UpdateDeliveryFee(self, newFee):
-        if newFee > 0:
-            self.__DeliveryFee = newFee
+    def get_destination(self):
+        return self.destination
 
-    def PrintShipment(self):
-        print("Tracking Code:", self.__TrackingCode)
-        print("Description:", self.__Description)
-        print("Weight:", self.__Weight)
-        print("Delivery Fee:", self.__DeliveryFee)
-        print("Destination:", self.Destination.GetFullAddress())
-        print("Estimated Cost:", self.get_EstimatedCost())
-        print("------------------------")
+    def set_destination(self, destination):
+        if destination is not None:
+            self.destination = destination
+
+    def get_estimatedcost(self):
+        return self.__delevaryfee + (self.__weight * 5)
+
+    def updatedelevaryfee(self, newfee):
+        if newfee > 0:
+            self.__set_delevaryfee(newfee)
+
+    def printshipment(self):
+        print("Tracking Code:", self.__trackingcode)
+        print("Description:", self.__description)
+        print("Weight:", self.__weight)
+        print("Delivery Fee:", self.__delevaryfee)
+        print("Destination:", self.destination.Getfulladdress())
+        print("Estimated Cost:", self.get_estimatedcost())
 
 
-class DeliveryCenter:
-    def __init__(self):
-        self.__shipments = [None] * 10
+class StandardShipment(shipment):
+    def printshipment(self):
+        print("Standard Shipment")
+        super().printshipment()
+
+
+class ExpressShipment(shipment):
+    def __init__(self, trackingcode, description, weight, delevaryfee, destination, extrafee):
+        super().__init__(trackingcode, description, weight, delevaryfee, destination)
+        self.extrafee = extrafee
+
+    def get_extrafee(self):
+        return self.extrafee
+
+    def set_extrafee(self, extrafee):
+        if extrafee >= 0:
+            self.extrafee = extrafee
+
+    def get_estimatedcost(self):
+        return super().get_estimatedcost() + self.extrafee
+
+    def printshipment(self):
+        print("Express Shipment")
+        super().printshipment()
+        print("Extra Fee:", self.extrafee)
+
+
+class InternationalShipment(shipment):
+    def __init__(self, trackingcode, description, weight, delevaryfee, destination, destinationcountry, customsfee):
+        super().__init__(trackingcode, description, weight, delevaryfee, destination)
+        self.destinationcountry = destinationcountry
+        self.customsfee = customsfee
+
+    def get_destinationcountry(self):
+        return self.destinationcountry
+
+    def set_destinationcountry(self, destinationcountry):
+        if destinationcountry != "":
+            self.destinationcountry = destinationcountry
+
+    def get_customsfee(self):
+        return self.customsfee
+
+    def set_customsfee(self, customsfee):
+        if customsfee >= 0:
+            self.customsfee = customsfee
+
+    def get_estimatedcost(self):
+        return super().get_estimatedcost() + self.customsfee
+
+    def printshipment(self):
+        print("International Shipment")
+        super().printshipment()
+        print("Destination Country:", self.destinationcountry)
+        print("Customs Fee:", self.customsfee)
+
+
+class delivarycenter:
+    def __init__(self, centername):
+        self.centername = centername
+        self.__shipments = [None] * 20
 
     def indexer(self, index, shipment=None):
-        if 0 <= index < 10:
-            if shipment is None:
-                return self.__shipments[index]
-            else:
+        if 0 <= index < 20:
+            if shipment is not None:
                 self.__shipments[index] = shipment
+            else:
+                return self.__shipments[index]
         else:
-            if shipment is None:
-                return None
+            return None
 
-    def AddShipment(self, shipment):
-        for i in range(10):
-            if self.__shipments[i] is None:
+    def addshipment(self, shipment):
+        for i in range(20):
+            if self.__shipments[i] == None:
                 self.__shipments[i] = shipment
                 return True
         return False
 
+    def RemoveShipment(self, trackingcode):
+        for i in range(20):
+            if self.__shipments[i] is not None:
+                if self.__shipments[i].get_trackingcode() == trackingcode:
+                    self.__shipments[i] = None
+                    return True
+        return False
 
-center = DeliveryCenter()
+    def PrintAllShipments(self):
+        print("Delivery Center:", self.centername)
+        for i in range(20):
+            if self.__shipments[i] is not None:
+                self.__shipments[i].printshipment()
 
-for i in range(3):
-    print("Enter shipment", i + 1, "data:")
-    code = input("Tracking Code: ")
-    desc = input("Description: ")
-    w = float(input("Weight: "))
-    fee = float(input("Delivery Fee: "))
-    city = input("City: ")
-    st = input("Street: ")
-    b = int(input("Building Number: "))
+def main():
+    center_name = input("Enter Delivery Center Name: ")
+    center = delivarycenter(center_name)
 
-    addr = DeliveryAddress(city, st, b)
-    s = Shipment(code, desc, w, fee, addr)
-    center.AddShipment(s)
-    print()
+    print("Enter Standard Shipment Data:")
+    tracking_code = input("Enter Tracking Code: ")
+    description = input("Enter Description: ")
+    weight = float(input("Enter Weight: "))
+    delivery_fee = float(input("Enter Delivery Fee: "))
+    city = input("Enter City: ")
+    street = input("Enter Street: ")
+    building_number = int(input("Enter Building Number: "))
+    address1 = Delivaryaddress(city, street, building_number)
+    standard_shipment = StandardShipment(tracking_code, description, weight, delivery_fee, address1)
 
-print("All Shipments:")
-for i in range(3):
-    s = center.indexer(i)
-    if s is not None:
-        s.PrintShipment()
+    print("Enter Express Shipment Data:")
+    tracking_code = input("Enter Tracking Code: ")
+    description = input("Enter Description: ")
+    weight = float(input("Enter Weight: "))
+    delivery_fee = float(input("Enter Delivery Fee: "))
+    city = input("Enter City: ")
+    street = input("Enter Street: ")
+    building_number = int(input("Enter Building Number: "))
+    extra_fee = float(input("Enter Extra Fee: "))
+    address2 = Delivaryaddress(city, street, building_number)
+    express_shipment = ExpressShipment(tracking_code, description, weight, delivery_fee, address2, extra_fee)
 
-search_code = input("Enter tracking code to search: ")
-found = False
-for i in range(10):
-    s = center.indexer(i)
-    if s is not None and s.get_TrackingCode() == search_code:
-        s.PrintShipment()
-        found = True
-        break
+    print("Enter International Shipment Data:")
+    tracking_code = input("Enter Tracking Code: ")
+    description = input("Enter Description: ")
+    weight = float(input("Enter Weight: "))
+    delivery_fee = float(input("Enter Delivery Fee: "))
+    city = input("Enter City: ")
+    street = input("Enter Street: ")
+    building_number = int(input("Enter Building Number: "))
+    destination_country = input("Enter Destination Country: ")
+    customs_fee = float(input("Enter Customs Fee: "))
+    address3 = Delivaryaddress(city, street, building_number)
+    international_shipment = InternationalShipment(tracking_code, description, weight, delivery_fee, address3, destination_country, customs_fee)
 
-if not found:
-    print("Shipment not found.")
+    center.addshipment(standard_shipment)
+    center.addshipment(express_shipment)
+    center.addshipment(international_shipment)
+    print("Shipments Added Successfully.")
 
-print("\nTesting DeliveryAddress copy:")
-addr1 = DeliveryAddress("Cairo", "Maadi", 15)
-addr2 = DeliveryAddress(addr1.City, addr1.Street, addr1.BuildingNumber)
-addr2.City = "Giza"
-addr2.BuildingNumber = 99
+    center.PrintAllShipments()
 
-print("Original:", addr1.GetFullAddress())
-print("Copy:", addr2.GetFullAddress())
+    search_code = input("Enter Tracking Code to search: ")
+    found = False
+    for i in range(20):
+        shipment_item = center.indexer(i)
+        if shipment_item is not None and shipment_item.get_trackingcode() == search_code:
+            shipment_item.printshipment()
+            found = True
+    if not found:
+        print("Shipment not found.")
+
+    remove_code = input("Enter Tracking Code to remove: ")
+    if center.RemoveShipment(remove_code):
+        print("Shipment removed.")
+    else:
+        print("Shipment not found.")
+
+    center.PrintAllShipments()
+
+    address_copy_1 = Delivaryaddress("Obour", "Taha Hussein", 60)
+    address_copy_2 = copy.copy(address_copy_1)
+    address_copy_2.street = "Mohamed Abdulwahab"
+    print(address_copy_1.Getfulladdress())
+    print(address_copy_2.Getfulladdress())
+
+
+main()
